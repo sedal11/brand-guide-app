@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>세탁의달인 - 명품 케어 가이드</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        gold: { 50:'#fffbeb',100:'#fef3c7',200:'#fde68a',300:'#fcd34d',400:'#fbbf24',500:'#f59e0b',600:'#d97706',700:'#b45309',800:'#92400e',900:'#78350f' },
+        luxury: { bg:'#0f172a', card:'#1e293b', accent:'#d4a853', border:'#334155', text:'#e2e8f0', muted:'#94a3b8' }
+      }
+    }
+  }
+}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+body{font-family:'Noto Sans KR',sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#1e293b}::-webkit-scrollbar-thumb{background:#d4a853;border-radius:3px}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.gold-gradient{background:linear-gradient(135deg,#d4a853,#f0d78c,#d4a853)}
+.card-hover{transition:all .2s}
+.card-hover:active{transform:scale(0.97)}
+.fade-in{animation:fadeIn .3s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo,useCallback,useRef} = React;
+
+// ============================================================
+// BRAND DATABASE
+// ============================================================
+const BRANDS = [
+  // ===== 명품패션 =====
+  {
+    id:'chanel', name:'Chanel', nameKr:'샤넬', emoji:'👜', category:'luxury',
+    categoryKr:'명품패션', priceRange:'8만~25만원',
+    materials:[
+      {
+        name:'램스킨 (Lambskin)',
+        methods:['부드러운 마른 천으로 먼지 제거','전용 가죽 클리너를 천에 묻혀 부드럽게 닦기','가죽 컨디셔너로 보습 처리','그늘에서 자연 건조 (24시간 이상)'],
+        prohibited:['물 세탁 절대 금지','알코올/아세톤 사용 금지','드라이클리닝 솔벤트 직접 접촉 금지','직사광선 건조 금지','헤어드라이어 사용 금지'],
+        cautions:['극도로 섬세한 소재 - 스크래치 주의','습기에 매우 약함 - 비 맞으면 즉시 처리','색상 이염 가능성 높음 (특히 밝은 색상)','변형 복원이 거의 불가능'],
+        recommended:['전문 가죽 클리닝 의뢰','pH 중성 전용 세정제 사용','보관 시 스터핑 및 더스트백 필수','6개월 주기 보습 관리']
+      },
+      {
+        name:'카프스킨 (Calfskin)',
+        methods:['마른 극세사 천으로 표면 닦기','가죽 전용 클리너 소량 사용','컨디셔너로 마무리','풍통 좋은 그늘에서 건조'],
+        prohibited:['물세탁 금지','강한 화학 세제 금지','고온 건조 금지','직사광선 보관 금지'],
+        cautions:['램스킨보다 내구성 있으나 여전히 섬세','모서리 부분 마모 주의','색상 변색 가능성 있음'],
+        recommended:['정기적 보습 처리','전용 크림 사용','먼지 쌓이기 전 관리']
+      },
+      {
+        name:'트위드 (Tweed)',
+        methods:['보풀 제거기로 표면 정리','약한 드라이클리닝','스팀으로 구김 제거 (저온)','부드러운 솔로 결 방향 브러싱'],
+        prohibited:['물세탁 금지','고온 다림질 직접 금지','탈수기 사용 금지','비비거나 짜는 행위 금지'],
+        cautions:['장식(단추, 체인) 손상 주의','원단 올 풀림 가능성','수축 위험 있음'],
+        recommended:['전문 드라이클리닝','스팀 케어','보관 시 접지 말고 걸어서']
+      },
+      {
+        name:'캐비어 (Caviar Leather)',
+        methods:['마른 천으로 닦기','가죽 클리너로 오염 부위 처리','컨디셔너로 코팅감 유지','자연 건조'],
+        prohibited:['물세탁 금지','연마재 사용 금지','알코올 금지'],
+        cautions:['다른 가죽보다 내구성 좋으나 관리 필요','각인 패턴 손상 주의'],
+        recommended:['가장 관리하기 쉬운 샤넬 소재','정기적 클리닝으로 오래 유지 가능','습기 없는 곳 보관']
+      }
+    ],
+    consultPoints:['정품 여부 확인 (보증서/영수증)','기존 손상 상태 사진 촬영 필수','소재별 세탁 불가 항목 사전 고지','금속 부분(체인 등) 변색 가능성 안내','세탁 후 질감 변화 가능성 설명']
+  },
+  {
+    id:'hermes', name:'Hermès', nameKr:'에르메스', emoji:'🧡', category:'luxury',
+    categoryKr:'명품패션', priceRange:'15만~50만원',
+    materials:[
+      {
+        name:'토고 (Togo Leather)',
+        methods:['마른 부드러운 천으로 먼지 제거','에르메스 전용 또는 고급 가죽 클리너 사용','소량씩 원을 그리며 닦기','가죽 영양 크림 도포','24시간 이상 자연 건조'],
+        prohibited:['물 접촉 절대 금지','일반 세제 사용 금지','드라이클리닝 금지','고온/직사광선 금지','색상이 다른 물건과 밀착 보관 금지'],
+        cautions:['그레인 패턴이 특징 - 과도한 문지름 금지','물 자국이 생기면 즉시 전문가 의뢰','색상 복원 시 원래 톤과 다를 수 있음'],
+        recommended:['전문 럭셔리 케어 업체 의뢰','연 2회 이상 프로 관리','습도 40-50% 보관 환경 유지']
+      },
+      {
+        name:'클레망스 (Clemence)',
+        methods:['토고와 유사하게 관리','부드러운 천으로 닦기','가죽 영양크림 정기 도포'],
+        prohibited:['물세탁 금지','강한 세제 금지','뜨거운 곳 보관 금지'],
+        cautions:['토고보다 부드러워 처짐 발생 가능','스터핑 필수','무거운 물건 보관 시 변형'],
+        recommended:['보관 시 반드시 스터핑','수직 보관 권장','정기 보습']
+      },
+      {
+        name:'엡송 (Epsom)',
+        methods:['마른 천으로 닦기','가벼운 클리닝으로 충분','오염 시 전용 클리너 사용'],
+        prohibited:['물세탁 금지','연마재 금지'],
+        cautions:['프레스 가공 소재 - 표면 손상 시 복원 어려움','스크래치에 상대적으로 약함'],
+        recommended:['가장 관리 쉬운 에르메스 소재','일상 사용에 적합','정기 클리닝']
+      },
+      {
+        name:'박스 카프 (Box Calf)',
+        methods:['극세사 천으로 광택 유지','전용 클리너로 관리','광택 크림 정기 도포'],
+        prohibited:['물 접촉 금지','거친 천 사용 금지','강한 마찰 금지'],
+        cautions:['스크래치에 매우 취약','사용감이 빠르게 나타남','빈티지 감성이지만 관리 필수'],
+        recommended:['소프트 클로스로만 관리','보관 시 개별 더스트백','습기 관리 철저']
+      },
+      {
+        name:'크로커다일 (Crocodile/Alligator)',
+        methods:['전문가 전용 관리 필수','부드러운 마른 천으로만 닦기','전용 이국 피혁 크림 사용'],
+        prohibited:['절대 물 접촉 금지','일반 가죽 크림 사용 금지','직사광선 금지','고온/저온 극한 환경 금지'],
+        cautions:['최고급 소재 - 손상 시 복원 비용 극대','비늘 패턴 방향으로만 닦기','전문가가 아니면 손대지 말 것'],
+        recommended:['반드시 전문 업체 의뢰','연 1회 이상 전문 관리','항온항습 보관']
+      },
+      {
+        name:'실크 스카프 (Silk Scarf)',
+        methods:['미온수(30도 이하)에 중성 세제 희석','담가서 부드럽게 흔들어 세탁','깨끗한 물로 여러 번 헹굼','타월에 놓고 물기 흡수','그늘에서 펼쳐 건조'],
+        prohibited:['뜨거운 물 금지','비비거나 짜기 금지','건조기 금지','표백제 금지','직사광선 건조 금지'],
+        cautions:['색빠짐 테스트 필수 (구석 부분)','다림질 시 천 덮고 저온','프린지 부분 섬세 취급'],
+        recommended:['전문 실크 세탁 의뢰 권장','보관 시 돌돌 말아서','산성 세제 피하기']
+      }
+    ],
+    consultPoints:['에르메스 제품은 최고가 - 사전 동의서 필수','크로커다일 등 이국 피혁은 별도 견적','실크 스카프 색빠짐 가능성 반드시 고지','버킨/켈리는 하드웨어(금속) 보호 필수','세탁 전후 사진 촬영 필수']
+  },
+  {
+    id:'louisvuitton', name:'Louis Vuitton', nameKr:'루이비통', emoji:'💼', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~20만원',
+    materials:[
+      {
+        name:'모노그램 캔버스 (Monogram Canvas)',
+        methods:['부드러운 젖은 천으로 표면 닦기','중성 세제 희석액으로 오염 제거','마른 천으로 물기 제거','그늘에서 자연 건조'],
+        prohibited:['담그기 금지','알코올/용제 사용 금지','세탁기 금지','고온 건조 금지'],
+        cautions:['코팅 처리된 캔버스 - 코팅 벗겨짐 주의','모서리 갈라짐 복원 어려움','가짜와 정품 코팅 질감 차이 확인'],
+        recommended:['정기적 표면 클리닝','보관 시 스터핑','직사광선 피해 보관']
+      },
+      {
+        name:'다미에 (Damier)',
+        methods:['모노그램과 동일한 방법','부드러운 천으로 닦기','중성 세제 사용 가능'],
+        prohibited:['모노그램과 동일','강한 화학제 금지'],
+        cautions:['다미에 아주르(밝은색)는 오염에 취약','다미에 에벤은 상대적으로 관리 용이'],
+        recommended:['아주르는 더 자주 클리닝','사용 후 매번 닦아주기']
+      },
+      {
+        name:'에피 가죽 (Epi Leather)',
+        methods:['마른 천으로 닦기','가죽 전용 클리너 사용','컨디셔너로 마무리'],
+        prohibited:['물세탁 금지','연마재 금지','고온 금지'],
+        cautions:['그레인 패턴이 특징적 - 패턴 손상 주의','색상 변색 가능','자외선에 약함'],
+        recommended:['전용 가죽 크림 사용','자외선 차단 보관','정기 보습']
+      },
+      {
+        name:'바체타 가죽 (Vachetta)',
+        methods:['마른 천으로만 닦기','오염 시 전용 지우개 사용','가죽 프로텍터 도포'],
+        prohibited:['물 접촉 절대 금지 - 물 자국 영구적','오일/크림 과다 사용 금지','어두운 색 옷과 접촉 금지'],
+        cautions:['무처리 가죽 - 매우 예민','시간이 지나면 꿀색으로 변색 (파티나)','물 한 방울에도 자국 남음','한번 오염되면 제거 극히 어려움'],
+        recommended:['방수 스프레이 사전 처리','깨끗한 손으로만 취급','파티나는 자연스러운 현상임을 고객에게 안내']
+      }
+    ],
+    consultPoints:['바체타 가죽 물자국/오염 복원 한계 설명','모노그램 코팅 벗겨짐은 복원 불가 안내','금속 부분 산화 가능성 고지','접수 시 모든 손상 부위 상세 기록']
+  },
+  {
+    id:'gucci', name:'Gucci', nameKr:'구찌', emoji:'🐝', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~18만원',
+    materials:[
+      {
+        name:'GG 캔버스 (GG Canvas)',
+        methods:['부드러운 브러시로 먼지 제거','미온수+중성세제로 표면 닦기','마른 천으로 물기 제거','자연 건조'],
+        prohibited:['담그기 금지','세탁기 금지','표백제 금지','고온 건조 금지'],
+        cautions:['코팅 박리 주의','모서리 마모 확인','오래된 빈티지 제품은 코팅 약화'],
+        recommended:['정기 표면 클리닝','방수 스프레이 사용','스터핑 보관']
+      },
+      {
+        name:'마몬트 가죽 (Marmont Leather)',
+        methods:['마른 극세사 천으로 닦기','전용 가죽 클리너 사용','컨디셔너 도포'],
+        prohibited:['물세탁 금지','알코올 금지','직사광선 금지'],
+        cautions:['쉐브론 패턴 눌림 주의','GG 금속 로고 스크래치 주의'],
+        recommended:['부드러운 소재로 관리','보관 시 형태 유지']
+      },
+      {
+        name:'벨벳 (Velvet)',
+        methods:['벨벳 전용 브러시로 결 방향 브러싱','스팀으로 눌림 복원','전문 드라이클리닝'],
+        prohibited:['물세탁 절대 금지','다림질 직접 금지','비비기 금지','강한 세제 금지'],
+        cautions:['눌림 자국 생기기 쉬움','색빠짐 가능성 높음','복원 한계 있음'],
+        recommended:['전문 드라이클리닝만','걸어서 보관','다른 소재와 분리 보관']
+      }
+    ],
+    consultPoints:['GG 캔버스 코팅 상태 사전 확인','벨벳 제품은 복원 한계 반드시 고지','금속 장식 변색 가능성 안내']
+  },
+  {
+    id:'prada', name:'Prada', nameKr:'프라다', emoji:'🔺', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~15만원',
+    materials:[
+      {
+        name:'사피아노 (Saffiano)',
+        methods:['마른 천으로 닦기','중성 세제 희석액으로 오염 제거','컨디셔너로 마무리'],
+        prohibited:['물세탁 금지','연마재 금지','강한 용제 금지'],
+        cautions:['프레스 패턴 - 고온에 패턴 변형 가능','스크래치는 비교적 강함'],
+        recommended:['관리가 쉬운 소재','정기 클리닝으로 장수명','가죽 중 가장 실용적']
+      },
+      {
+        name:'나일론 / Re-Nylon',
+        methods:['미온수+중성세제로 손세탁 가능','부드럽게 문질러 세탁','깨끗한 물로 헹굼','타월로 물기 제거 후 건조'],
+        prohibited:['세탁기 금지','표백제 금지','건조기 금지','고온 다림질 금지'],
+        cautions:['Re-Nylon은 재활용 소재 - 강한 화학제 피하기','로고 삼각판 손상 주의','지퍼 부분 관리'],
+        recommended:['손세탁이 가장 안전','정기적 세탁 가능한 소재','오염에 강한 편']
+      },
+      {
+        name:'가죽 (일반 가죽)',
+        methods:['마른 천으로 닦기','가죽 클리너 사용','컨디셔너 도포'],
+        prohibited:['물세탁 금지','직사광선 금지'],
+        cautions:['색상 이염 주의','건조환경 보관'],
+        recommended:['정기 보습','전용 크림 사용']
+      }
+    ],
+    consultPoints:['사피아노는 비교적 세탁 용이함을 안내','나일론 제품 손세탁 가능 여부 확인','삼각 로고 플레이트 상태 확인']
+  },
+  {
+    id:'dior', name:'Dior', nameKr:'디올', emoji:'🌸', category:'luxury',
+    categoryKr:'명품패션', priceRange:'7만~22만원',
+    materials:[
+      {
+        name:'오블리크 캔버스 (Oblique Canvas)',
+        methods:['부드러운 브러시로 먼지 제거','미온수+중성세제 표면 클리닝','마른 천으로 닦기','자연 건조'],
+        prohibited:['담그기 금지','세탁기 금지','표백제 금지','고온 금지'],
+        cautions:['자카드 직조 - 올 풀림 주의','코팅 상태 확인 필수'],
+        recommended:['표면 클리닝 위주','전문 업체 의뢰 권장']
+      },
+      {
+        name:'램스킨 (Lambskin)',
+        methods:['샤넬 램스킨과 동일한 관리','극세사 천으로 부드럽게','전용 클리너+컨디셔너'],
+        prohibited:['물 금지','알코올 금지','강한 마찰 금지'],
+        cautions:['레이디디올 카나주 패턴 손상 주의','매우 섬세'],
+        recommended:['전문 관리 필수','정기 보습']
+      },
+      {
+        name:'페이턴트 (Patent Leather)',
+        methods:['부드러운 마른 천으로 닦기','페이턴트 전용 클리너 사용','광택 유지 스프레이'],
+        prohibited:['일반 가죽 크림 금지 (끈적임 유발)','신문지/잉크 접촉 금지','비닐 밀착 보관 금지','고온 금지'],
+        cautions:['색상 이염에 매우 취약 (특히 밝은색)','다른 가죽과 접촉 시 이염','온도 변화에 끈적임 발생 가능','한번 이염되면 제거 매우 어려움'],
+        recommended:['개별 더스트백 보관 필수','종이를 사이에 넣어 보관','서늘한 곳 보관']
+      }
+    ],
+    consultPoints:['페이턴트 이염은 복원 한계 있음을 고지','오블리크 캔버스 코팅 상태 사전 확인','레이디디올 금속장식 상태 확인']
+  },
+  {
+    id:'burberry', name:'Burberry', nameKr:'버버리', emoji:'🧥', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~15만원',
+    materials:[
+      {
+        name:'트렌치코트 가버딘 (Gabardine)',
+        methods:['브러시로 먼지 제거','오염 부위 미온수+중성세제로 부분 세탁','전체 세탁 시 전문 드라이클리닝','방수 코팅 재처리'],
+        prohibited:['가정용 세탁기 금지','표백제 금지','건조기 금지','고온 다림질 직접 금지'],
+        cautions:['방수 코팅 손상 가능 - 세탁 횟수 최소화','버튼/벨트 하드웨어 보호','에폴렛/칼라 변형 주의'],
+        recommended:['전문 드라이클리닝','방수 재코팅 서비스','시즌 끝 보관 전 세탁']
+      },
+      {
+        name:'체크 패턴 소재',
+        methods:['소재에 따라 다름 - 면/울/캐시미어 확인','면: 저온 세탁 가능','울/캐시미어: 드라이클리닝'],
+        prohibited:['고온 세탁 금지 (수축)','표백제 금지','건조기 금지'],
+        cautions:['체크 패턴 정렬 변형 주의','색상 빠짐 가능성','소재 혼방 비율 확인 필수'],
+        recommended:['소재 라벨 반드시 확인','전문 드라이클리닝 권장']
+      }
+    ],
+    consultPoints:['트렌치코트 방수 기능 유지 여부 확인','버클/벨트 상태 사전 확인','체크 무늬 색빠짐 가능성 안내']
+  },
+  {
+    id:'bottegaveneta', name:'Bottega Veneta', nameKr:'보테가 베네타', emoji:'🪢', category:'luxury',
+    categoryKr:'명품패션', priceRange:'8만~25만원',
+    materials:[
+      {
+        name:'인트레치아토 위빙 (Intrecciato)',
+        methods:['부드러운 마른 천으로 닦기','위빙 틈새 먼지 제거 (부드러운 솔)','전용 가죽 클리너 사용','컨디셔너로 유연성 유지'],
+        prohibited:['물세탁 금지','뾰족한 도구로 틈새 긁기 금지','강한 마찰 금지','직사광선 금지'],
+        cautions:['위빙 패턴이 핵심 - 엮인 부분 풀림 주의','모서리 마모 빈번','색상 이염 주의 (특히 밝은 색)','틈새 오염 제거 어려움'],
+        recommended:['전문 럭셔리 케어 필수','위빙 복원은 본사 수선만 가능','정기적 보습으로 가죽 건조 방지']
+      },
+      {
+        name:'나파 가죽 (Nappa)',
+        methods:['극세사 천으로 부드럽게 닦기','전용 클리너+컨디셔너','자연 건조'],
+        prohibited:['물 금지','알코올 금지','강한 마찰 금지'],
+        cautions:['매우 부드러운 가죽 - 스크래치 쉬움','색상 변화 가능'],
+        recommended:['취급 시 장갑 착용 권장','보관 시 형태 유지 필수']
+      }
+    ],
+    consultPoints:['인트레치아토 위빙 풀림은 복원 한계 설명','나파 가죽 스크래치 가능성 사전 안내','모서리 마모 상태 기록']
+  },
+  {
+    id:'balenciaga', name:'Balenciaga', nameKr:'발렌시아가', emoji:'⚡', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~15만원',
+    materials:[
+      {
+        name:'아레나 가죽 (Arena Leather)',
+        methods:['마른 천으로 닦기','전용 가죽 클리너 사용','컨디셔너 도포','자연 건조'],
+        prohibited:['물세탁 금지','강한 세제 금지','건조기 금지'],
+        cautions:['의도적 구김 가공 - 세탁으로 변형 가능','빈티지 워싱 효과 변할 수 있음','모서리 마모 주의'],
+        recommended:['부드러운 관리','구김 가공 특성 이해 필요','전문 가죽 케어']
+      },
+      {
+        name:'캔버스 (Canvas)',
+        methods:['브러시로 먼지 제거','미온수+중성세제로 표면 닦기','마른 천으로 물기 제거','자연 건조'],
+        prohibited:['세탁기 금지','표백제 금지','고온 금지'],
+        cautions:['프린트 벗겨짐 주의','오염에 주의'],
+        recommended:['정기 표면 클리닝','방오 스프레이 사용']
+      }
+    ],
+    consultPoints:['아레나 가죽 구김 가공 특성 설명','세탁 후 질감 변화 가능성 안내','시티백 태슬/스트랩 상태 확인']
+  },
+  {
+    id:'saintlaurent', name:'Saint Laurent', nameKr:'생로랑', emoji:'🖤', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~18만원',
+    materials:[
+      {
+        name:'카프스킨 (Calfskin)',
+        methods:['마른 극세사 천으로 닦기','전용 가죽 클리너','컨디셔너로 마무리'],
+        prohibited:['물세탁 금지','알코올 금지','직사광선 금지'],
+        cautions:['YSL 금속 로고 스크래치 주의','블랙 카프스킨 광택 변화 가능'],
+        recommended:['정기 보습','전용 크림 사용','보관 시 더스트백']
+      },
+      {
+        name:'스웨이드 (Suede)',
+        methods:['전용 스웨이드 브러시로 결 정리','스웨이드 지우개로 오염 제거','스팀으로 눌림 복원','방수 스프레이 처리'],
+        prohibited:['물 접촉 절대 금지','일반 가죽 크림 금지','강한 문지르기 금지'],
+        cautions:['물에 극도로 약함','색상 변화 쉬움','복원 한계 큼'],
+        recommended:['방수 스프레이 필수','전용 스웨이드 케어 키트 사용','건조한 환경 보관']
+      },
+      {
+        name:'캔버스',
+        methods:['브러시로 먼지 제거','미온수+중성세제 표면 닦기','자연 건조'],
+        prohibited:['세탁기 금지','표백제 금지'],
+        cautions:['프린트 손상 주의'],
+        recommended:['정기 클리닝']
+      }
+    ],
+    consultPoints:['스웨이드 제품 물 자국 복원 한계 안내','금속 YSL 로고 상태 확인','체인 스트랩 금속 변색 가능성 고지']
+  },
+  // ===== 스포츠 =====
+  {
+    id:'nike', name:'Nike', nameKr:'나이키', emoji:'✔️', category:'sports',
+    categoryKr:'스포츠', priceRange:'2만~5만원',
+    materials:[
+      {
+        name:'플라이니트 (Flyknit)',
+        methods:['신발끈/깔창 분리','미온수(30도)+중성세제 용액 준비','부드러운 솔로 가볍게 문지르기','깨끗한 물로 헹굼','신문지 넣어 자연 건조'],
+        prohibited:['세탁기 사용 주의 (망 사용 시 가능하나 비권장)','고온 물 금지','건조기 절대 금지','표백제 금지','직사광선 건조 금지'],
+        cautions:['니트 소재 올 풀림 주의','강하게 문지르면 보풀 발생','색상 있는 모델 색빠짐 확인'],
+        recommended:['손세탁이 가장 안전','세탁 후 신문지로 형태 유지','운동 후 매번 환기']
+      },
+      {
+        name:'에어맥스 (Air Max)',
+        methods:['솔 부분: 칫솔+중성세제로 닦기','어퍼: 소재에 따라 처리 (메시/가죽/합성)','에어 유닛: 부드러운 천으로만','깨끗한 물로 닦기','자연 건조'],
+        prohibited:['에어 유닛 부위 강한 충격 금지','고온 금지 (에어 유닛 변형)','건조기 금지','담그기 장시간 금지'],
+        cautions:['에어 유닛 황변 가능','투명 솔 황변은 자연 현상','오래된 모델은 에어 유닛 파열 위험'],
+        recommended:['솔 클리닝 정기적으로','에어 유닛 황변 방지 UV 차단','보관 시 실리카겔 사용']
+      },
+      {
+        name:'가죽 스니커즈 (AF1 등)',
+        methods:['마른 천으로 먼지 제거','미온수+중성세제로 닦기','가죽 부분은 전용 클리너','솔 부분 칫솔 클리닝','자연 건조 후 가죽 컨디셔너'],
+        prohibited:['세탁기 금지','고온 물 금지','건조기 금지','표백제 직접 금지'],
+        cautions:['가죽 균열 주의','솔 황변 자연 현상','접착부 분리 가능성'],
+        recommended:['사용 후 매번 닦기','방수 스프레이 사전 처리','보관 시 신발 틀 사용']
+      }
+    ],
+    consultPoints:['에어맥스 에어 유닛 상태 확인','오래된 모델 솔 분리 가능성 안내','한정판 제품 각별 주의 안내','세탁 후 황변 가능성 설명']
+  },
+  {
+    id:'adidas', name:'Adidas', nameKr:'아디다스', emoji:'🏃', category:'sports',
+    categoryKr:'스포츠', priceRange:'2만~5만원',
+    materials:[
+      {
+        name:'부스트 (Boost)',
+        methods:['미온수+중성세제로 표면 닦기','부스트 솔: 부드러운 솔로 클리닝','어퍼: 소재별 처리','자연 건조'],
+        prohibited:['건조기 금지','고온 물 금지','표백제 금지'],
+        cautions:['부스트 폼 황변은 자연 현상','강한 세제 시 부스트 변색','접착부 약화 가능'],
+        recommended:['부스트 전용 클리너 사용','황변 방지 보관','정기 클리닝']
+      },
+      {
+        name:'프라임니트 (Primeknit)',
+        methods:['나이키 플라이니트와 유사','미온수+중성세제 손세탁','부드럽게 문지르기','자연 건조'],
+        prohibited:['세탁기 주의','고온 금지','건조기 금지','표백제 금지'],
+        cautions:['니트 올 풀림 주의','색빠짐 확인'],
+        recommended:['손세탁 권장','세탁망 사용 시 저온 가능']
+      },
+      {
+        name:'스탠스미스 (Stan Smith 가죽)',
+        methods:['마른 천으로 닦기','중성세제로 표면 세척','가죽 클리너+컨디셔너','솔 클리닝','자연 건조'],
+        prohibited:['세탁기 금지','건조기 금지','표백제 금지'],
+        cautions:['흰색 가죽 황변 가능','솔 황변 자연 현상'],
+        recommended:['사용 후 바로 닦기','방수 스프레이','보관 시 신발 틀']
+      }
+    ],
+    consultPoints:['부스트 솔 황변은 완전 제거 어려움 안내','프라임니트 손세탁 권장 설명','한정판 콜라보 모델 주의']
+  },
+  {
+    id:'newbalance', name:'New Balance', nameKr:'뉴발란스', emoji:'🇺🇸', category:'sports',
+    categoryKr:'스포츠', priceRange:'2만~5만원',
+    materials:[
+      {
+        name:'스웨이드 (Suede)',
+        methods:['전용 스웨이드 브러시로 결 정리','스웨이드 지우개로 오염 제거','스팀 가볍게 쐬기','방수 스프레이'],
+        prohibited:['물세탁 절대 금지','일반 세제 금지','건조기 금지','강한 문지르기 금지'],
+        cautions:['물에 극도로 약함','색상 변화 쉬움','990/992 등 프리미엄 모델 주의'],
+        recommended:['전용 스웨이드 키트 사용','건조 환경 보관','브러싱 정기적으로']
+      },
+      {
+        name:'메시 (Mesh)',
+        methods:['미온수+중성세제 손세탁','부드러운 솔로 닦기','깨끗한 물 헹굼','자연 건조'],
+        prohibited:['건조기 금지','고온 물 금지','표백제 금지'],
+        cautions:['스웨이드+메시 조합 많음 - 스웨이드 부분 물 주의','색빠짐 확인'],
+        recommended:['메시 부분만 물세탁 가능','스웨이드 부분 보호하며 세탁']
+      }
+    ],
+    consultPoints:['스웨이드 부분과 메시 부분 분리 관리 설명','990 시리즈 등 고가 모델 주의 안내','메이드인 USA/UK 모델 품질 차이 설명']
+  },
+  // ===== 아웃도어 =====
+  {
+    id:'northface', name:'The North Face', nameKr:'노스페이스', emoji:'🏔️', category:'outdoor',
+    categoryKr:'아웃도어', priceRange:'3만~8만원',
+    materials:[
+      {
+        name:'고어텍스 (GORE-TEX)',
+        methods:['세탁기 사용 가능 (30도 저온)','고어텍스 전용 세제 사용 (닉왁스 등)','섬유유연제 절대 불가','헹굼 2회 이상','저온 건조기 20분 (DWR 복원)'],
+        prohibited:['섬유유연제 절대 금지 (방수 기능 파괴)','드라이클리닝 금지','표백제 금지','고온 세탁 금지'],
+        cautions:['방수 기능 저하 가능 - DWR 재처리 안내','심 테이프 벗겨짐 주의','잦은 세탁은 성능 저하'],
+        recommended:['고어텍스 전용 세제 필수','세탁 후 저온 건조기로 DWR 활성화','또는 저온 다림질로 DWR 복원','DWR 스프레이 재처리']
+      },
+      {
+        name:'다운 (Down)',
+        methods:['다운 전용 세제 사용 (닉왁스 다운워시)','세탁기 30도 약한 코스','충분히 헹굼','건조기 저온 + 테니스공 3개 (로프트 복원)','완전 건조 필수 (2-3시간)'],
+        prohibited:['드라이클리닝 금지 (다운 오일 손상)','섬유유연제 금지','고온 세탁/건조 금지','비비거나 짜기 금지'],
+        cautions:['불완전 건조 시 곰팡이/냄새 발생','다운 뭉침 주의','솔기 부분 다운 빠짐 가능'],
+        recommended:['다운 전용 세제 필수','건조기 + 테니스공 로프트 복원','완전 건조 확인 후 인도','시즌 끝 세탁 후 보관']
+      }
+    ],
+    consultPoints:['고어텍스 방수 기능 변화 가능성 안내','다운 로프트 복원 과정 설명','심 테이프 상태 사전 확인','오래된 제품 코팅 박리 가능성']
+  },
+  {
+    id:'moncler', name:'Moncler', nameKr:'몽클레르', emoji:'🦢', category:'outdoor',
+    categoryKr:'아웃도어', priceRange:'5만~15만원',
+    materials:[
+      {
+        name:'다운재킷 (Premium Down)',
+        methods:['다운 전용 세제 사용','세탁기 30도 섬세 코스','충분한 헹굼','건조기 저온 + 테니스공 (로프트 복원)','3시간 이상 완전 건조'],
+        prohibited:['드라이클리닝 절대 금지','섬유유연제 금지','고온 금지','비비기/짜기 금지','다림질 금지'],
+        cautions:['프리미엄 구스다운 - 세탁 시 충전재 손상 주의','광택 나일론 표면 스크래치 주의','디타쳐블 퍼/후드 분리 세탁','로고 패치 손상 주의'],
+        recommended:['다운 전용 세제 필수','전문 다운 세탁 의뢰 권장','시즌 오프 전 세탁 후 보관','보관 시 접지 말고 걸어서']
+      },
+      {
+        name:'나일론 (외피)',
+        methods:['미온수+중성세제로 표면 닦기','전체 세탁 시 다운과 함께','자연 건조 또는 저온 건조'],
+        prohibited:['고온 다림질 금지','강한 세제 금지','표백제 금지'],
+        cautions:['라커 나일론 광택 변화 가능','스크래치에 주의'],
+        recommended:['표면 클리닝으로 관리','오염 즉시 처리']
+      }
+    ],
+    consultPoints:['몽클레르 정품 인증 확인','다운 충전량/로프트 상태 기록','라커 나일론 광택 변화 가능성 안내','퍼 트리밍 분리 여부 확인','세탁 비용이 높은 이유 설명 (프리미엄 다운)']
+  },
+  {
+    id:'canadagoose', name:'Canada Goose', nameKr:'캐나다구스', emoji:'🇨🇦', category:'outdoor',
+    categoryKr:'아웃도어', priceRange:'5만~15만원',
+    materials:[
+      {
+        name:'코요테 퍼 (Coyote Fur)',
+        methods:['분리 후 별도 관리','부드러운 솔로 브러싱','전문 퍼 클리닝 의뢰'],
+        prohibited:['물세탁 절대 금지','드라이클리닝 금지','열 접촉 금지','화학제 직접 금지'],
+        cautions:['천연 퍼 - 매우 섬세','탈모 가능성','냄새 제거 어려울 수 있음'],
+        recommended:['전문 퍼 클리닝 전문가 의뢰','시즌 오프 냉장 보관 권장','분리 후 별도 관리 필수']
+      },
+      {
+        name:'다운 (본체)',
+        methods:['퍼 분리 후 세탁','다운 전용 세제 사용','세탁기 30도 섬세 코스','건조기 저온 + 테니스공'],
+        prohibited:['드라이클리닝 금지','섬유유연제 금지','고온 금지'],
+        cautions:['원정 패치 손상 주의','지퍼/스냅 보호','완전 건조 필수'],
+        recommended:['퍼 먼저 분리','다운 전용 세제','완전 건조 확인']
+      }
+    ],
+    consultPoints:['코요테 퍼 분리 가능 여부 확인','퍼 관리 별도 비용 안내','원정 패치(와펜) 상태 확인','다운 로프트 복원 안내']
+  },
+  {
+    id:'arcteryx', name:"Arc'teryx", nameKr:'아크테릭스', emoji:'🦖', category:'outdoor',
+    categoryKr:'아웃도어', priceRange:'4만~10만원',
+    materials:[
+      {
+        name:'고어텍스 프로 (GORE-TEX Pro)',
+        methods:['세탁기 40도 가능','고어텍스 전용 세제','섬유유연제 절대 금지','헹굼 2회','저온 건조기 20분 (DWR)'],
+        prohibited:['섬유유연제 절대 금지','드라이클리닝 금지','표백제 금지','고온 세탁 금지'],
+        cautions:['3레이어 구조 - 레이어 분리 주의','심 테이프 상태 확인','DWR 코팅 재처리 필요할 수 있음','지퍼 방수 코팅 관리'],
+        recommended:['고어텍스 전용 세제 필수','건조기로 DWR 활성화','정기 세탁이 오히려 성능 유지','DWR 재처리 스프레이']
+      },
+      {
+        name:'코어로프트 (Coreloft 인슐레이션)',
+        methods:['세탁기 30도 섬세 코스','중성 세제 사용','충분한 헹굼','저온 건조기 가능'],
+        prohibited:['고온 세탁/건조 금지','드라이클리닝 금지','섬유유연제 금지'],
+        cautions:['합성 인슐레이션 - 다운보다 관리 쉬움','그러나 고온에 약함','반복 세탁 시 보온성 저하 가능'],
+        recommended:['합성 충전재라 관리 용이','다운보다 빠른 건조','정기 세탁 가능']
+      }
+    ],
+    consultPoints:['고어텍스 프로 심 테이프 상태 확인','DWR 코팅 재처리 여부 안내','아크테릭스 AS 정책 안내 (무상 수선 가능)','지퍼 상태 확인']
+  },
+  {
+    id:'patagonia', name:'Patagonia', nameKr:'파타고니아', emoji:'🌍', category:'outdoor',
+    categoryKr:'아웃도어', priceRange:'3만~8만원',
+    materials:[
+      {
+        name:'리사이클 폴리에스터 (Recycled Polyester)',
+        methods:['세탁기 30도 가능','중성 세제 사용','찬물 헹굼','자연 건조 또는 저온 건조'],
+        prohibited:['고온 세탁 금지','건조기 고온 금지','표백제 금지','섬유유연제 금지'],
+        cautions:['마이크로플라스틱 배출 - 세탁망 권장','고온에서 수축/변형 가능','프린트 벗겨짐 주의'],
+        recommended:['구피백(세탁망) 사용 권장','저온 세탁','자연 건조 최적']
+      },
+      {
+        name:'다운 (Down Sweater 등)',
+        methods:['다운 전용 세제 사용','세탁기 30도 섬세 코스','충분한 헹굼','건조기 저온 + 테니스공'],
+        prohibited:['드라이클리닝 금지','섬유유연제 금지','고온 금지'],
+        cautions:['리사이클 다운 사용 제품 있음','경량 다운 - 찢어짐 주의'],
+        recommended:['다운 전용 세제','완전 건조 필수','파타고니아 수선 서비스 안내']
+      }
+    ],
+    consultPoints:['환경 친화적 세탁 방법 안내','파타고니아 Worn Wear 수선 프로그램 안내','리사이클 소재 특성 설명','다운 제품 관리법 안내']
+  },
+  // Additional luxury brands for 30+ total
+  {
+    id:'fendi', name:'Fendi', nameKr:'펜디', emoji:'🟡', category:'luxury',
+    categoryKr:'명품패션', priceRange:'7만~20만원',
+    materials:[
+      {
+        name:'FF 캔버스 (Zucca)',
+        methods:['부드러운 브러시로 먼지 제거','미온수+중성세제 표면 닦기','마른 천으로 물기 제거','자연 건조'],
+        prohibited:['담그기 금지','세탁기 금지','표백제 금지','고온 금지'],
+        cautions:['코팅 박리 주의','모서리 마모 확인'],
+        recommended:['표면 클리닝 위주','전문 업체 의뢰']
+      },
+      {
+        name:'피카부 가죽 (Peekaboo)',
+        methods:['마른 극세사 천으로 닦기','전용 가죽 클리너','컨디셔너 도포','자연 건조'],
+        prohibited:['물세탁 금지','알코올 금지','직사광선 금지'],
+        cautions:['셀러리아 핸드스티칭 손상 주의','트위스트 잠금장치 관리'],
+        recommended:['전문 관리','정기 보습','보관 시 스터핑']
+      }
+    ],
+    consultPoints:['FF 로고 캔버스 코팅 상태 확인','셀러리아 스티칭 상태 기록','금속 장식 상태 확인']
+  },
+  {
+    id:'celine', name:'Celine', nameKr:'셀린느', emoji:'🤎', category:'luxury',
+    categoryKr:'명품패션', priceRange:'7만~20만원',
+    materials:[
+      {
+        name:'트리옹프 캔버스 (Triomphe)',
+        methods:['부드러운 천으로 표면 닦기','미온수+중성세제 부분 클리닝','자연 건조'],
+        prohibited:['담그기 금지','세탁기 금지','고온 금지'],
+        cautions:['코팅 캔버스 - 박리 주의','모서리 마모 확인'],
+        recommended:['정기 표면 클리닝','전문 업체 의뢰 권장']
+      },
+      {
+        name:'스무스 카프스킨',
+        methods:['극세사 천으로 닦기','전용 클리너+컨디셔너','자연 건조'],
+        prohibited:['물 금지','알코올 금지','직사광선 금지'],
+        cautions:['스크래치에 민감','색상 변화 가능'],
+        recommended:['정기 보습','전용 크림','더스트백 보관']
+      }
+    ],
+    consultPoints:['트리옹프 캔버스 코팅 상태 확인','금속 잠금장치 상태 기록','가죽 부분 기존 손상 확인']
+  },
+  {
+    id:'loewe', name:'Loewe', nameKr:'로에베', emoji:'🧩', category:'luxury',
+    categoryKr:'명품패션', priceRange:'8만~22만원',
+    materials:[
+      {
+        name:'나파 카프스킨 (Napa Calfskin)',
+        methods:['극세사 천으로 부드럽게 닦기','전용 가죽 클리너 소량 사용','컨디셔너로 보습','자연 건조'],
+        prohibited:['물세탁 금지','알코올 금지','강한 마찰 금지','직사광선 금지'],
+        cautions:['퍼즐백 복잡한 구조 - 접합부 주의','아나그램 로고 손상 주의','매우 부드러운 가죽 - 스크래치 쉬움'],
+        recommended:['전문 럭셔리 케어','정기 보습 관리','취급 시 깨끗한 손으로']
+      },
+      {
+        name:'게이트백 가죽+스웨이드',
+        methods:['가죽 부분: 전용 클리너','스웨이드 부분: 전용 브러시','매듭 장식: 부드럽게 관리'],
+        prohibited:['물 금지','일반 크림으로 스웨이드 처리 금지'],
+        cautions:['두 가지 소재 혼합 - 각각 다른 관리','매듭 장식 풀림 주의'],
+        recommended:['소재별 분리 관리','전문가 의뢰 권장']
+      }
+    ],
+    consultPoints:['퍼즐백 복잡한 구조 설명','혼합 소재 관리 차이 안내','매듭/엮기 장식 상태 확인']
+  },
+  {
+    id:'valentino', name:'Valentino', nameKr:'발렌티노', emoji:'❤️', category:'luxury',
+    categoryKr:'명품패션', priceRange:'6만~18만원',
+    materials:[
+      {
+        name:'록스터드 가죽 (Rockstud)',
+        methods:['마른 천으로 가죽 부분 닦기','스터드 사이 먼지 제거 (부드러운 솔)','가죽 클리너+컨디셔너'],
+        prohibited:['물세탁 금지','스터드 부분 강한 충격 금지','화학세제 금지'],
+        cautions:['스터드 탈락 주의','스터드와 가죽 사이 오염 축적','금속 변색 가능'],
+        recommended:['스터드 상태 정기 점검','가죽 보습 관리','전문 업체 의뢰']
+      }
+    ],
+    consultPoints:['록스터드 탈락/느슨함 사전 확인','금속 스터드 변색 가능성 안내','가죽 색상 변화 가능성 고지']
+  },
+  {
+    id:'miumiu', name:'Miu Miu', nameKr:'미우미우', emoji:'💕', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~15만원',
+    materials:[
+      {
+        name:'마테라세 가죽 (Matelassé)',
+        methods:['마른 극세사 천으로 닦기','전용 가죽 클리너','컨디셔너 도포','자연 건조'],
+        prohibited:['물세탁 금지','강한 마찰 금지','고온 금지'],
+        cautions:['퀼팅 패턴 변형 주의','장식 크리스탈/비즈 탈락 주의'],
+        recommended:['부드러운 관리','장식 부분 보호','전문 케어']
+      },
+      {
+        name:'나파 가죽',
+        methods:['극세사 천으로 닦기','전용 클리너 사용','컨디셔너 보습'],
+        prohibited:['물 금지','알코올 금지'],
+        cautions:['스크래치에 민감','색상 이염 주의'],
+        recommended:['정기 보습','깨끗한 손으로 취급']
+      }
+    ],
+    consultPoints:['장식 요소(크리스탈, 비즈) 상태 확인','퀼팅 패턴 변형 가능성 안내','프라다 그룹 제품 - 유사 관리법']
+  },
+  {
+    id:'givenchy', name:'Givenchy', nameKr:'지방시', emoji:'🖤', category:'luxury',
+    categoryKr:'명품패션', priceRange:'6만~18만원',
+    materials:[
+      {
+        name:'안티고나 가죽',
+        methods:['마른 극세사 천으로 닦기','전용 가죽 클리너','컨디셔너 도포','자연 건조'],
+        prohibited:['물세탁 금지','알코올 금지','직사광선 금지'],
+        cautions:['지방시 로고 금속 스크래치 주의','가죽 모서리 마모 확인'],
+        recommended:['정기 보습','전용 크림','더스트백 보관']
+      }
+    ],
+    consultPoints:['금속 하드웨어 상태 확인','가죽 모서리 마모 기록','색상 변화 가능성 안내']
+  },
+  {
+    id:'alexandermcqueen', name:'Alexander McQueen', nameKr:'알렉산더 맥퀸', emoji:'💀', category:'luxury',
+    categoryKr:'명품패션', priceRange:'3만~8만원',
+    materials:[
+      {
+        name:'오버솔 스니커즈 (가죽)',
+        methods:['마른 천으로 어퍼 닦기','중성세제로 솔 클리닝','가죽 클리너로 어퍼 관리','자연 건조'],
+        prohibited:['세탁기 금지','건조기 금지','표백제 금지','고온 금지'],
+        cautions:['오버사이즈 솔 황변 자연 현상','가죽 어퍼 스크래치 주의','힐탭 마모 확인'],
+        recommended:['솔 클리닝 정기적으로','가죽 보습','방수 스프레이']
+      }
+    ],
+    consultPoints:['솔 황변 완전 제거 한계 안내','가죽 어퍼 상태 확인','힐탭 마모 상태 기록']
+  },
+  {
+    id:'versace', name:'Versace', nameKr:'베르사체', emoji:'🦁', category:'luxury',
+    categoryKr:'명품패션', priceRange:'6만~18만원',
+    materials:[
+      {
+        name:'메두사 가죽',
+        methods:['마른 극세사 천으로 닦기','전용 가죽 클리너 사용','컨디셔너 보습','자연 건조'],
+        prohibited:['물세탁 금지','알코올 금지','강한 세제 금지'],
+        cautions:['메두사 금속 장식 변색 주의','바로크 프린트 손상 주의','금장 하드웨어 관리'],
+        recommended:['금속 부분 별도 관리','가죽 정기 보습','전문 케어']
+      }
+    ],
+    consultPoints:['메두사 금장 하드웨어 상태 확인','바로크 프린트 상태 기록','금속 변색 가능성 안내']
+  },
+  {
+    id:'maxmara', name:'Max Mara', nameKr:'막스마라', emoji:'🧶', category:'luxury',
+    categoryKr:'명품패션', priceRange:'5만~15만원',
+    materials:[
+      {
+        name:'캐시미어/울 코트',
+        methods:['부드러운 솔로 브러싱','전문 드라이클리닝','스팀으로 구김 제거','보풀 제거기 사용'],
+        prohibited:['물세탁 금지','건조기 금지','고온 다림질 직접 금지','표백제 금지'],
+        cautions:['수축 위험 높음','보풀 발생 자연 현상','색빠짐 주의 (특히 밝은 색)'],
+        recommended:['시즌 끝 드라이클리닝 후 보관','방충제 사용','통풍 좋은 곳 보관','옷걸이에 걸어서 보관']
+      },
+      {
+        name:'테디베어 코트 (알파카/울)',
+        methods:['부드러운 솔로 결 방향 브러싱','전문 드라이클리닝만','스팀 주의하여 사용'],
+        prohibited:['물세탁 절대 금지','건조기 금지','강하게 문지르기 금지','다림질 금지'],
+        cautions:['텍스처 변형 위험 매우 높음','뭉침/납작해짐 가능','세탁 후 원래 볼륨 복원 어려울 수 있음'],
+        recommended:['가능하면 세탁 최소화','부분 클리닝 권장','전문 업체만 의뢰']
+      }
+    ],
+    consultPoints:['테디베어 코트 볼륨 변화 가능성 반드시 고지','캐시미어 수축 가능성 안내','시즌 보관 방법 안내']
+  }
+];
+
+// ============================================================
+// EMERGENCY GUIDE DATA
+// ============================================================
+const EMERGENCIES = [
+  {
+    id:'discoloration', title:'변색 발생', icon:'🔴', color:'red',
+    immediate:['즉시 작업 중단','변색 부위 사진 촬영 (여러 각도)','변색 원인 파악 (세제/온도/시간)','추가 확산 방지 (건조 상태 유지)'],
+    restore:['변색 정도 확인 (경미/중간/심각)','경미: pH 중성 세정제로 부분 처리 시도','중간: 전문 복원제 테스트 (눈에 안 보이는 부분 먼저)','심각: 추가 복원 시도 중단 - 악화 방지','전문 복원 업체 의뢰 검토'],
+    customerGuide:['즉시 고객에게 연락','현재 상태 사진과 함께 설명','발생 원인과 경위 투명하게 안내','복원 가능성과 한계 솔직하게 설명','보상/할인/무료 복원 시도 등 대안 제시','필요시 전문 복원 업체 소개']
+  },
+  {
+    id:'shrinkage', title:'수축 발생', icon:'📏', color:'orange',
+    immediate:['즉시 작업 중단','수축 전후 치수 측정 기록','수축 부위 사진 촬영','원인 파악 (온도/건조 방법)'],
+    restore:['섬유 종류 확인 (울/캐시미어/면 등)','울/캐시미어: 미온수에 헤어 컨디셔너 희석 → 담가서 섬유 이완 → 부드럽게 당겨 원래 형태로 → 타월 위에서 핀으로 고정 건조','면: 미온수에 담근 후 부드럽게 스트레칭','합성: 복원 매우 어려움 - 전문가 의뢰','복원률 기록 (%)'],
+    customerGuide:['고객에게 즉시 연락','수축 전후 치수 비교 설명','복원 시도 결과 안내','완전 복원이 어려울 경우 솔직하게 안내','보상 방안 협의']
+  },
+  {
+    id:'colorfading', title:'색빠짐 발생', icon:'🎨', color:'purple',
+    immediate:['즉시 작업 중단 - 물에서 꺼내기','다른 의류와 즉시 분리','탈색/이염 부위 확인 및 촬영','원인 파악 (세제/온도/마찰)'],
+    restore:['이염 방지 시트로 추가 이염 방지','이염된 경우: 이염 제거제 테스트','탈색된 경우: 복원 거의 불가능','부분 이염: 즉시 미온수로 세척 시도','광범위 이염: 전문 복원 의뢰'],
+    customerGuide:['즉시 고객 연락','원래 색상과 현재 상태 비교 사진','색빠짐/이염 원인 설명','복원 가능 범위 안내','보상 방안 협의']
+  },
+  {
+    id:'coating', title:'코팅 박리', icon:'🔧', color:'blue',
+    immediate:['즉시 작업 중단','박리 부위 사진 촬영','박리 범위 확인 (부분/전체)','추가 박리 방지 (마찰 최소화)'],
+    restore:['코팅 종류 확인 (PU/방수/광택)','부분 박리: 추가 박리 방지 처리','전체 박리: 복원 불가능한 경우 많음','제품 연식에 따른 자연 열화 여부 판단','전문 업체 재코팅 가능 여부 확인'],
+    customerGuide:['고객에게 상황 설명','코팅 박리는 경년 변화의 일종임을 설명','세탁이 박리를 촉진할 수 있음을 안내','재코팅 가능 여부 및 비용 안내','브랜드 AS 센터 안내']
+  }
+];
+
+// ============================================================
+// COMMUNICATION TEMPLATES
+// ============================================================
+const TEMPLATES = [
+  {
+    id:'receipt', title:'접수 시 고지 문구', icon:'📋', color:'blue',
+    templates:[
+      {label:'기본 접수 안내', text:'안녕하세요, 세탁의달인입니다.\n\n접수해 주신 [브랜드명] [제품명] 확인하였습니다.\n\n■ 현재 상태 확인\n- [기존 손상/오염 부위 기재]\n\n■ 세탁 방법: [드라이클리닝/손세탁/특수세탁]\n■ 예상 소요일: [영업일 기준 O일]\n■ 세탁 비용: [금액]원\n\n■ 사전 안내사항\n- 소재 특성상 세탁 과정에서 미세한 질감 변화가 있을 수 있습니다.\n- 기존 손상 부위는 세탁 후에도 동일하게 남아있을 수 있습니다.\n- 접수 시 확인된 상태를 기준으로 세탁이 진행됩니다.\n\n문의사항이 있으시면 언제든 연락 주세요.\n감사합니다.'},
+      {label:'명품 가죽 접수', text:'안녕하세요, 세탁의달인입니다.\n\n접수해 주신 [브랜드명] [제품명] (가죽 소재) 확인하였습니다.\n\n■ 가죽 제품 특별 안내\n- 가죽은 천연 소재로 세탁 과정에서 질감, 광택, 색상이 미세하게 변화할 수 있습니다.\n- 사용 흔적(스크래치, 변색 등)이 세탁으로 완전히 제거되지 않을 수 있습니다.\n- 최선의 방법으로 관리하되, 100% 원래 상태 복원을 보장하기 어려운 점 양해 부탁드립니다.\n\n■ 예상 소요일: [영업일 기준 O일]\n■ 세탁 비용: [금액]원\n\n위 내용 확인 후 진행을 원하시면 회신 부탁드립니다.\n감사합니다.'},
+      {label:'다운제품 접수', text:'안녕하세요, 세탁의달인입니다.\n\n접수해 주신 [브랜드명] 다운재킷 확인하였습니다.\n\n■ 다운 제품 안내사항\n- 다운 전용 세제를 사용하여 세탁합니다.\n- 세탁 후 로프트(볼륨) 복원 과정이 포함됩니다.\n- 사용 기간에 따라 다운 볼륨이 이전과 미세하게 다를 수 있습니다.\n- 솔기 부분에서 미세한 다운 빠짐이 있을 수 있습니다.\n\n■ 예상 소요일: [영업일 기준 O일]\n■ 세탁 비용: [금액]원\n\n진행 확인 부탁드립니다.\n감사합니다.'}
+    ]
+  },
+  {
+    id:'complete', title:'세탁 완료 안내', icon:'✅', color:'green',
+    templates:[
+      {label:'기본 완료 안내', text:'안녕하세요, 세탁의달인입니다.\n\n접수하신 [브랜드명] [제품명] 세탁이 완료되었습니다.\n\n■ 세탁 결과\n- [세탁 결과 간략 설명]\n- [특이사항 있으면 기재]\n\n■ 수령 안내\n- 매장 수령: [영업시간 안내]\n- 배송 수령: [배송 관련 안내]\n\n■ 보관 안내\n- [소재에 맞는 보관 팁]\n\n이용해 주셔서 감사합니다.\n다음에도 좋은 서비스로 보답하겠습니다.'},
+      {label:'명품 완료 안내', text:'안녕하세요, 세탁의달인입니다.\n\n[브랜드명] [제품명] 세탁이 완료되어 안내드립니다.\n\n■ 세탁 결과\n- 전문 케어 과정을 거쳐 세탁 완료하였습니다.\n- [구체적 결과/개선 사항]\n\n■ 홈케어 안내\n- [소재별 관리 팁 1~2가지]\n- 다음 세탁 시기: [권장 주기]\n\n소중한 제품을 맡겨주셔서 감사합니다.\n궁금한 점이 있으시면 언제든 문의해 주세요.'}
+    ]
+  },
+  {
+    id:'accident', title:'사고 발생 시 안내', icon:'⚠️', color:'red',
+    templates:[
+      {label:'경미한 문제 발생', text:'안녕하세요, 세탁의달인입니다.\n\n[브랜드명] [제품명] 세탁 과정에서 안내드릴 사항이 있어 연락드립니다.\n\n■ 상황 설명\n- [발생 상황 구체적 설명]\n- [원인 분석]\n\n■ 현재 조치\n- [취한 조치 설명]\n- [복원 시도 결과]\n\n■ 향후 대응\n- [추가 복원 계획]\n- [예상 완료 시점]\n\n최선을 다해 처리하고 있으며, 진행 상황을 계속 안내드리겠습니다.\n불편을 드려 진심으로 죄송합니다.'},
+      {label:'심각한 문제 발생', text:'안녕하세요, 세탁의달인입니다.\n\n[브랜드명] [제품명] 관련하여 중요한 안내 사항이 있어 연락드립니다.\n먼저 깊이 사과드립니다.\n\n■ 상황 설명\n- [발생 상황 솔직하고 구체적으로]\n- [원인 분석]\n\n■ 현재까지 조치\n- [취한 모든 조치 설명]\n\n■ 보상 방안\n- [구체적인 보상 방안 제시]\n- 1. [방안 1]\n- 2. [방안 2]\n\n직접 만나 뵙고 설명드리는 것이 좋겠습니다.\n고객님의 편한 시간에 방문 또는 통화 가능하시면 말씀해 주세요.\n\n다시 한번 진심으로 사과드립니다.'}
+    ]
+  },
+  {
+    id:'limitation', title:'복원 한계 설명', icon:'📌', color:'yellow',
+    templates:[
+      {label:'가죽 복원 한계', text:'[브랜드명] [제품명] 관련 안내드립니다.\n\n가죽 제품의 특성상 아래 사항은 완전한 복원이 어렵습니다:\n\n■ 복원 한계\n- 깊은 스크래치: 표면 처리로 개선 가능하나 완전 제거 어려움\n- 색상 변색: 부분 터치업 가능하나 원래 톤과 미세한 차이 가능\n- 가죽 건조/균열: 보습 처리로 진행 방지 가능, 기존 균열 제거 불가\n- 변형: 가죽이 늘어난 부분의 원래 형태 복원 어려움\n\n이는 천연 가죽의 본질적 특성이며, 어떤 전문 업체에서도 동일합니다.\n최대한 개선할 수 있도록 최선을 다하겠습니다.'},
+      {label:'코팅 제품 한계', text:'[제품명] 코팅 관련 안내드립니다.\n\n■ 코팅 제품 특성\n- 코팅(PU/방수/광택)은 시간이 지나면 자연스럽게 열화됩니다.\n- 세탁 과정이 코팅 열화를 촉진할 수 있습니다.\n- 한번 벗겨진 코팅은 원래 상태로 복원이 불가능합니다.\n- 재코팅은 가능하나 원래 질감과 차이가 있을 수 있습니다.\n\n■ 권장 사항\n- 제조 후 3년 이상 경과 제품은 코팅 박리 위험이 높습니다.\n- 세탁 전 코팅 상태를 확인하고 진행 여부를 결정하시기 바랍니다.'}
+    ]
+  }
+];
+
+// ============================================================
+// MATERIAL QUICK REFERENCE
+// ============================================================
+const QUICK_REF = [
+  {material:'가죽 (일반)',method:'마른 천 닦기 → 전용 클리너 → 컨디셔너 → 자연 건조',icon:'🐄',danger:'물세탁/알코올/직사광선 금지'},
+  {material:'램스킨',method:'극세사 천 → pH중성 클리너 → 보습 → 그늘 건조',icon:'🐑',danger:'물/알코올/마찰/열 절대 금지'},
+  {material:'스웨이드',method:'전용 브러시 → 전용 지우개 → 방수 스프레이',icon:'🫧',danger:'물 접촉 절대 금지/일반 크림 금지'},
+  {material:'캔버스 (코팅)',method:'부드러운 천+중성세제 → 표면만 닦기 → 자연 건조',icon:'🎨',danger:'담그기/세탁기/표백제 금지'},
+  {material:'실크',method:'미온수(30도↓)+중성세제 → 흔들어 세탁 → 타월 흡수 → 그늘 건조',icon:'🧣',danger:'고온/비비기/건조기/표백 금지'},
+  {material:'울/캐시미어',method:'드라이클리닝 권장 → 손세탁 시 30도 이하',icon:'🧶',danger:'고온 세탁/건조기/비비기 금지'},
+  {material:'다운',method:'전용 세제+30도 세탁기 → 건조기 저온+테니스공 → 완전 건조',icon:'🪶',danger:'드라이클리닝/섬유유연제/고온 금지'},
+  {material:'고어텍스',method:'전용 세제+30~40도 세탁기 → 저온 건조기 20분(DWR) → 방수 재처리',icon:'💧',danger:'섬유유연제/드라이클리닝/표백 절대 금지'},
+  {material:'나일론',method:'미온수+중성세제 손세탁 → 부드럽게 → 자연 건조',icon:'🧵',danger:'고온/건조기/표백제 금지'},
+  {material:'벨벳',method:'전용 브러시 결방향 → 스팀 눌림복원 → 드라이클리닝',icon:'🟣',danger:'물세탁/다림질 직접/비비기 절대 금지'},
+  {material:'페이턴트',method:'마른 천 → 전용 클리너 → 광택 스프레이',icon:'✨',danger:'일반 크림/잉크접촉/비닐밀착/고온 금지'},
+  {material:'트위드',method:'보풀제거 → 드라이클리닝 → 저온 스팀',icon:'🧥',danger:'물세탁/고온/비비기 금지'},
+  {material:'퍼 (모피)',method:'전문 퍼 클리닝 의뢰 → 브러싱 → 냉장 보관',icon:'🦊',danger:'물/드라이클리닝/열/화학제 절대 금지'}
+];
+
+// ============================================================
+// CATEGORY CONFIG
+// ============================================================
+const CATEGORIES = {
+  luxury: {label:'명품패션', color:'from-amber-600 to-yellow-500', bg:'bg-amber-900/30', border:'border-amber-700/50', text:'text-amber-400', badge:'bg-amber-500/20 text-amber-300'},
+  sports: {label:'스포츠', color:'from-blue-600 to-cyan-500', bg:'bg-blue-900/30', border:'border-blue-700/50', text:'text-blue-400', badge:'bg-blue-500/20 text-blue-300'},
+  outdoor: {label:'아웃도어', color:'from-emerald-600 to-green-500', bg:'bg-emerald-900/30', border:'border-emerald-700/50', text:'text-emerald-400', badge:'bg-emerald-500/20 text-emerald-300'}
+};
+
+// ============================================================
+// APP COMPONENT
+// ============================================================
+function App() {
+  const [page, setPage] = useState('home');
+  const [selectedBrand, setSelectedBrand] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [materialFilter, setMaterialFilter] = useState('all');
+  const [favorites, setFavorites] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('favorites')) || []; } catch { return []; }
+  });
+  const [copiedId, setCopiedId] = useState(null);
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+  }, [favorites]);
+
+  const toggleFav = useCallback((id) => {
+    setFavorites(prev => prev.includes(id) ? prev.filter(f=>f!==id) : [...prev, id]);
+  }, []);
+
+  const filteredBrands = useMemo(() => {
+    return BRANDS.filter(b => {
+      const q = searchQuery.toLowerCase();
+      const matchSearch = !q || b.name.toLowerCase().includes(q) || b.nameKr.includes(q) ||
+        b.materials.some(m => m.name.toLowerCase().includes(q) || m.name.includes(q));
+      const matchCat = categoryFilter === 'all' || b.category === categoryFilter;
+      const matchMat = materialFilter === 'all' || b.materials.some(m => {
+        const mn = m.name.toLowerCase();
+        if(materialFilter === 'leather') return mn.includes('가죽') || mn.includes('leather') || mn.includes('skin') || mn.includes('스웨이드') || mn.includes('suede') || mn.includes('나파') || mn.includes('napa');
+        if(materialFilter === 'canvas') return mn.includes('캔버스') || mn.includes('canvas');
+        if(materialFilter === 'down') return mn.includes('다운') || mn.includes('down');
+        if(materialFilter === 'goretex') return mn.includes('고어텍스') || mn.includes('gore');
+        if(materialFilter === 'fabric') return mn.includes('실크') || mn.includes('silk') || mn.includes('울') || mn.includes('캐시') || mn.includes('트위드') || mn.includes('벨벳') || mn.includes('나일론') || mn.includes('nylon') || mn.includes('폴리');
+        return true;
+      });
+      return matchSearch && matchCat && matchMat;
+    });
+  }, [searchQuery, categoryFilter, materialFilter]);
+
+  const openBrand = (brand) => { setSelectedBrand(brand); setPage('detail'); };
+  const goHome = () => { setPage('home'); setSelectedBrand(null); };
+
+  const copyText = (text, id) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    });
+  };
+
+  // ---- RENDER ----
+  return (
+    <div className="min-h-screen bg-slate-900">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-700/50">
+        <div className="max-w-2xl mx-auto px-4 py-3">
+          <div className="flex items-center justify-between mb-3">
+            {page !== 'home' ? (
+              <button onClick={goHome} className="flex items-center gap-2 text-amber-400 font-medium text-lg active:opacity-70">
+                <span className="text-xl">&larr;</span> 돌아가기
+              </button>
+            ) : (
+              <div>
+                <h1 className="text-xl font-bold text-amber-400">세탁의달인</h1>
+                <p className="text-xs text-slate-400">명품 케어 가이드</p>
+              </div>
+            )}
+            <div className="flex gap-2">
+              {['home','quick','emergency','templates'].map(p => {
+                const icons = {home:'🏠',quick:'⚡',emergency:'🚨',templates:'💬'};
+                const labels = {home:'홈',quick:'빠른참조',emergency:'사고대응',templates:'고객안내'};
+                return (
+                  <button key={p} onClick={()=>{setPage(p);setSelectedBrand(null);}}
+                    className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${page===p?'bg-amber-500/20 text-amber-300':'text-slate-400 hover:text-slate-200'}`}>
+                    <span className="block text-base leading-none mb-0.5">{icons[p]}</span>{labels[p]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {page === 'home' && (
+            <div>
+              <div className="relative mb-2">
+                <input ref={searchRef} type="text" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)}
+                  placeholder="브랜드, 소재 검색..."
+                  className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"/>
+                {searchQuery && (
+                  <button onClick={()=>setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">&times;</button>
+                )}
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto pb-1 mb-2 scrollbar-hide">
+                {[{k:'all',l:'전체'},{k:'luxury',l:'명품패션'},{k:'sports',l:'스포츠'},{k:'outdoor',l:'아웃도어'}].map(c=>(
+                  <button key={c.k} onClick={()=>setCategoryFilter(c.k)}
+                    className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap font-medium transition-colors ${categoryFilter===c.k?'bg-amber-500 text-slate-900':'bg-slate-700 text-slate-300'}`}>
+                    {c.l}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+                {[{k:'all',l:'전체소재'},{k:'leather',l:'가죽'},{k:'canvas',l:'캔버스'},{k:'down',l:'다운'},{k:'goretex',l:'고어텍스'},{k:'fabric',l:'직물'}].map(m=>(
+                  <button key={m.k} onClick={()=>setMaterialFilter(m.k)}
+                    className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap font-medium transition-colors ${materialFilter===m.k?'bg-slate-500 text-white':'bg-slate-800 text-slate-400 border border-slate-600'}`}>
+                    {m.l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Main */}
+      <main className="max-w-2xl mx-auto px-4 py-4 pb-20">
+        {page === 'home' && <HomePage brands={filteredBrands} openBrand={openBrand} favorites={favorites} toggleFav={toggleFav}/>}
+        {page === 'detail' && selectedBrand && <DetailPage brand={selectedBrand} favorites={favorites} toggleFav={toggleFav}/>}
+        {page === 'quick' && <QuickRefPage/>}
+        {page === 'emergency' && <EmergencyPage/>}
+        {page === 'templates' && <TemplatesPage copyText={copyText} copiedId={copiedId}/>}
+      </main>
+    </div>
+  );
+}
+
+// ============================================================
+// HOME PAGE
+// ============================================================
+function HomePage({brands, openBrand, favorites, toggleFav}) {
+  const favBrands = brands.filter(b => favorites.includes(b.id));
+  const otherBrands = brands.filter(b => !favorites.includes(b.id));
+
+  const BrandCard = ({brand}) => {
+    const cat = CATEGORIES[brand.category];
+    return (
+      <div className={`card-hover rounded-xl border ${cat.border} ${cat.bg} p-4 cursor-pointer active:scale-[0.97]`}
+        onClick={()=>openBrand(brand)}>
+        <div className="flex items-start justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">{brand.emoji}</span>
+            <div>
+              <h3 className="text-white font-bold text-base">{brand.name}</h3>
+              <p className="text-xs text-slate-400">{brand.nameKr}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className={`text-xs px-2 py-0.5 rounded-full ${cat.badge}`}>{cat.label}</span>
+            <button onClick={e=>{e.stopPropagation();toggleFav(brand.id);}} className="text-xl leading-none">
+              {favorites.includes(brand.id) ? '⭐' : '☆'}
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {brand.materials.slice(0,3).map((m,i) => (
+            <span key={i} className="text-xs bg-slate-700/50 text-slate-300 px-2 py-0.5 rounded">{m.name.split('(')[0].trim()}</span>
+          ))}
+          {brand.materials.length > 3 && <span className="text-xs text-slate-500">+{brand.materials.length-3}</span>}
+        </div>
+        <div className="mt-2 text-xs text-slate-400">💰 {brand.priceRange}</div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="fade-in">
+      {favBrands.length > 0 && (
+        <div className="mb-6">
+          <h2 className="text-amber-400 font-bold text-sm mb-3 flex items-center gap-1">⭐ 즐겨찾기</h2>
+          <div className="grid gap-3">
+            {favBrands.map(b => <BrandCard key={b.id} brand={b}/>)}
+          </div>
+        </div>
+      )}
+      <div>
+        <h2 className="text-slate-300 font-bold text-sm mb-3">
+          전체 브랜드 ({brands.length}개)
+        </h2>
+        {brands.length === 0 ? (
+          <div className="text-center py-12 text-slate-500">
+            <p className="text-4xl mb-3">🔍</p>
+            <p>검색 결과가 없습니다</p>
+          </div>
+        ) : (
+          <div className="grid gap-3">
+            {(favBrands.length > 0 ? otherBrands : brands).map(b => <BrandCard key={b.id} brand={b}/>)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// DETAIL PAGE
+// ============================================================
+function DetailPage({brand, favorites, toggleFav}) {
+  const [openMat, setOpenMat] = useState(0);
+  const cat = CATEGORIES[brand.category];
+
+  return (
+    <div className="fade-in">
+      {/* Brand Header */}
+      <div className={`rounded-xl border ${cat.border} ${cat.bg} p-5 mb-4`}>
+        <div className="flex items-start justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <span className="text-4xl">{brand.emoji}</span>
+            <div>
+              <h2 className="text-2xl font-bold text-white">{brand.name}</h2>
+              <p className="text-sm text-slate-400">{brand.nameKr} · {brand.categoryKr}</p>
+            </div>
+          </div>
+          <button onClick={()=>toggleFav(brand.id)} className="text-2xl">
+            {favorites.includes(brand.id) ? '⭐' : '☆'}
+          </button>
+        </div>
+        <div className="flex items-center gap-4 text-sm">
+          <span className={`px-3 py-1 rounded-full ${cat.badge} font-medium`}>{cat.label}</span>
+          <span className="text-slate-300">💰 예상 가격: {brand.priceRange}</span>
+        </div>
+      </div>
+
+      {/* Materials */}
+      <div className="mb-4">
+        <h3 className="text-amber-400 font-bold text-base mb-3">📦 소재별 케어 가이드</h3>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {brand.materials.map((m,i) => (
+            <button key={i} onClick={()=>setOpenMat(i)}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${openMat===i?'bg-amber-500 text-slate-900':'bg-slate-700 text-slate-300 border border-slate-600'}`}>
+              {m.name.split('(')[0].trim()}
+            </button>
+          ))}
+        </div>
+
+        {brand.materials[openMat] && (
+          <MaterialDetail mat={brand.materials[openMat]} key={openMat}/>
+        )}
+      </div>
+
+      {/* Consult Points */}
+      <div className="rounded-xl bg-slate-800 border border-slate-700 p-4 mb-4">
+        <h3 className="text-amber-400 font-bold text-base mb-3">🗣️ 고객 상담 포인트</h3>
+        <div className="space-y-2">
+          {brand.consultPoints.map((p,i) => (
+            <div key={i} className="flex gap-2 text-sm">
+              <span className="text-amber-500 mt-0.5 shrink-0">•</span>
+              <span className="text-slate-200">{p}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MaterialDetail({mat}) {
+  return (
+    <div className="fade-in space-y-3">
+      <div className="rounded-xl bg-slate-800 border border-slate-700 p-4">
+        <h4 className="font-bold text-white text-base mb-1">{mat.name}</h4>
+      </div>
+
+      {/* Methods */}
+      <div className="rounded-xl bg-emerald-900/20 border border-emerald-800/40 p-4">
+        <h5 className="text-emerald-400 font-bold mb-2 flex items-center gap-1">✅ 세탁 방법 (Step by Step)</h5>
+        <ol className="space-y-2">
+          {mat.methods.map((m,i) => (
+            <li key={i} className="flex gap-2 text-sm">
+              <span className="bg-emerald-700/40 text-emerald-300 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0">{i+1}</span>
+              <span className="text-slate-200 pt-0.5">{m}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* Prohibited */}
+      <div className="rounded-xl bg-red-900/20 border border-red-800/40 p-4">
+        <h5 className="text-red-400 font-bold mb-2 flex items-center gap-1">⛔ 금지사항</h5>
+        <ul className="space-y-1.5">
+          {mat.prohibited.map((p,i) => (
+            <li key={i} className="flex gap-2 text-sm">
+              <span className="text-red-500 shrink-0">✕</span>
+              <span className="text-red-200">{p}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Cautions */}
+      <div className="rounded-xl bg-yellow-900/20 border border-yellow-800/40 p-4">
+        <h5 className="text-yellow-400 font-bold mb-2 flex items-center gap-1">⚠️ 주의사항</h5>
+        <ul className="space-y-1.5">
+          {mat.cautions.map((c,i) => (
+            <li key={i} className="flex gap-2 text-sm">
+              <span className="text-yellow-500 shrink-0">!</span>
+              <span className="text-yellow-100">{c}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Recommended */}
+      <div className="rounded-xl bg-blue-900/20 border border-blue-800/40 p-4">
+        <h5 className="text-blue-400 font-bold mb-2 flex items-center gap-1">💡 권장 방법</h5>
+        <ul className="space-y-1.5">
+          {mat.recommended.map((r,i) => (
+            <li key={i} className="flex gap-2 text-sm">
+              <span className="text-blue-400 shrink-0">→</span>
+              <span className="text-blue-100">{r}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// QUICK REFERENCE PAGE
+// ============================================================
+function QuickRefPage() {
+  const [search, setSearch] = useState('');
+  const filtered = QUICK_REF.filter(q => {
+    const s = search.toLowerCase();
+    return !s || q.material.toLowerCase().includes(s) || q.material.includes(search) || q.method.includes(search);
+  });
+  return (
+    <div className="fade-in">
+      <h2 className="text-amber-400 font-bold text-lg mb-1">⚡ 소재별 빠른 참조</h2>
+      <p className="text-slate-400 text-sm mb-4">현장에서 빠르게 확인하세요</p>
+      <input type="text" value={search} onChange={e=>setSearch(e.target.value)} placeholder="소재 검색..."
+        className="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-amber-500 mb-4"/>
+      <div className="space-y-3">
+        {filtered.map((q,i) => (
+          <div key={i} className="rounded-xl bg-slate-800 border border-slate-700 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">{q.icon}</span>
+              <h3 className="text-white font-bold text-base">{q.material}</h3>
+            </div>
+            <div className="bg-emerald-900/20 border border-emerald-800/30 rounded-lg p-3 mb-2">
+              <p className="text-sm text-emerald-200 font-medium">✅ {q.method}</p>
+            </div>
+            <div className="bg-red-900/20 border border-red-800/30 rounded-lg p-3">
+              <p className="text-sm text-red-200 font-medium">⛔ {q.danger}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// EMERGENCY PAGE
+// ============================================================
+function EmergencyPage() {
+  const [openId, setOpenId] = useState(null);
+  const colorMap = {red:'border-red-700/50 bg-red-900/20', orange:'border-orange-700/50 bg-orange-900/20', purple:'border-purple-700/50 bg-purple-900/20', blue:'border-blue-700/50 bg-blue-900/20'};
+  const titleColor = {red:'text-red-400', orange:'text-orange-400', purple:'text-purple-400', blue:'text-blue-400'};
+
+  return (
+    <div className="fade-in">
+      <h2 className="text-red-400 font-bold text-lg mb-1">🚨 사고 대응 가이드</h2>
+      <p className="text-slate-400 text-sm mb-4">긴급 상황 발생 시 단계별 대응</p>
+      <div className="space-y-3">
+        {EMERGENCIES.map(e => (
+          <div key={e.id} className={`rounded-xl border ${colorMap[e.color]} p-4`}>
+            <button onClick={()=>setOpenId(openId===e.id?null:e.id)}
+              className="w-full flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">{e.icon}</span>
+                <h3 className={`font-bold text-lg ${titleColor[e.color]}`}>{e.title}</h3>
+              </div>
+              <span className="text-slate-400 text-xl">{openId===e.id?'▲':'▼'}</span>
+            </button>
+            {openId===e.id && (
+              <div className="mt-4 space-y-4 fade-in">
+                <div className="bg-red-900/30 rounded-lg p-3">
+                  <h4 className="text-red-300 font-bold text-sm mb-2">🔴 즉시 대응</h4>
+                  <ol className="space-y-1.5">
+                    {e.immediate.map((s,i)=>(
+                      <li key={i} className="flex gap-2 text-sm text-red-100">
+                        <span className="font-bold text-red-400 shrink-0">{i+1}.</span>{s}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="bg-yellow-900/30 rounded-lg p-3">
+                  <h4 className="text-yellow-300 font-bold text-sm mb-2">🟡 복원 시도</h4>
+                  <ol className="space-y-1.5">
+                    {e.restore.map((s,i)=>(
+                      <li key={i} className="flex gap-2 text-sm text-yellow-100">
+                        <span className="font-bold text-yellow-400 shrink-0">{i+1}.</span>{s}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="bg-blue-900/30 rounded-lg p-3">
+                  <h4 className="text-blue-300 font-bold text-sm mb-2">🔵 고객 안내</h4>
+                  <ol className="space-y-1.5">
+                    {e.customerGuide.map((s,i)=>(
+                      <li key={i} className="flex gap-2 text-sm text-blue-100">
+                        <span className="font-bold text-blue-400 shrink-0">{i+1}.</span>{s}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// TEMPLATES PAGE
+// ============================================================
+function TemplatesPage({copyText, copiedId}) {
+  const [openId, setOpenId] = useState(null);
+  const colorMap = {blue:'border-blue-700/50 bg-blue-900/20', green:'border-emerald-700/50 bg-emerald-900/20', red:'border-red-700/50 bg-red-900/20', yellow:'border-yellow-700/50 bg-yellow-900/20'};
+  const titleColor = {blue:'text-blue-400', green:'text-emerald-400', red:'text-red-400', yellow:'text-yellow-400'};
+
+  return (
+    <div className="fade-in">
+      <h2 className="text-blue-400 font-bold text-lg mb-1">💬 고객 커뮤니케이션 템플릿</h2>
+      <p className="text-slate-400 text-sm mb-4">상황별 안내 문구 (복사하여 사용)</p>
+      <div className="space-y-3">
+        {TEMPLATES.map(t => (
+          <div key={t.id} className={`rounded-xl border ${colorMap[t.color]} p-4`}>
+            <button onClick={()=>setOpenId(openId===t.id?null:t.id)}
+              className="w-full flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">{t.icon}</span>
+                <h3 className={`font-bold text-base ${titleColor[t.color]}`}>{t.title}</h3>
+              </div>
+              <span className="text-slate-400 text-xl">{openId===t.id?'▲':'▼'}</span>
+            </button>
+            {openId===t.id && (
+              <div className="mt-4 space-y-4 fade-in">
+                {t.templates.map((tmpl, idx) => {
+                  const tid = `${t.id}-${idx}`;
+                  return (
+                    <div key={idx} className="bg-slate-800/50 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-white font-medium text-sm">{tmpl.label}</h4>
+                        <button onClick={()=>copyText(tmpl.text, tid)}
+                          className={`px-3 py-1 rounded text-xs font-medium transition-colors ${copiedId===tid?'bg-emerald-600 text-white':'bg-slate-600 text-slate-200 active:bg-slate-500'}`}>
+                          {copiedId===tid?'복사됨!':'📋 복사'}
+                        </button>
+                      </div>
+                      <pre className="text-xs text-slate-300 whitespace-pre-wrap font-[inherit] leading-relaxed bg-slate-900/50 rounded p-3 max-h-60 overflow-y-auto">{tmpl.text}</pre>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
